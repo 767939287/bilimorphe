@@ -6,6 +6,7 @@ import app.bilimorphe.patch.feature.ColorOsTransitionsFeature
 import app.bilimorphe.patch.feature.CommentTweaksFeature
 import app.bilimorphe.patch.feature.ConfigOverrideFeature
 import app.bilimorphe.patch.feature.CopyEnhanceFeature
+import app.bilimorphe.patch.feature.DarkSwitchFeature
 import app.bilimorphe.patch.feature.DisableHotPatchFeature
 import app.bilimorphe.patch.feature.DpiFeature
 import app.bilimorphe.patch.feature.FakeMultiWindowFeature
@@ -41,6 +42,7 @@ object Patches {
         BridgePatch,
         OkHttpHookPatch,
         DisableHotPatchFeature,
+        DarkSwitchFeature,
         BlockBackFeature,
         RemoveVideoScreenshotWatermarkFeature,
         PicNoFoldFeature,
