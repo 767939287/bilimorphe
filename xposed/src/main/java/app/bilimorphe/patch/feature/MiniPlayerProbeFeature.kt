@@ -16,7 +16,7 @@ import org.luckypray.dexkit.DexKitBridge
  * 为什么是探针而不是实现：这 5 项在 1.28.6 中靠注入宿主播放器渲染 / AI 判定代码完成，
  * 宿主侧相关类名在 dex 里只是字符串常量（如 `autoMiniPlayerSettingSuppressor`
  * 出现在 classes9 / classes11 / classes35，索引中无对应类），没有稳定的类名锚点。
- * 按 `docs/roadmap.md` 9.9「findClass 观测法」，先用 DexKit 按字符串特征定位候选方法，
+ * 按「findClass 观测法」，先用 DexKit 按字符串特征定位候选方法，
  * hook 后只记录「类名 / 方法签名 / 调用次数」，实机跑一次即可固化出真正的指纹，
  * 再补实现逻辑。
  *

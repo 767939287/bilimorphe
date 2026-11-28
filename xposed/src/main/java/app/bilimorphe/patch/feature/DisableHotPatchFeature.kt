@@ -15,7 +15,7 @@ import java.io.File
  * 禁止热更新（对应 1.28.6 的 `disable_hot_patch`）。
  *
  * 行为依据：1.28.6 在开关打开时清空宿主的热更新落地目录
- * `context.getDir("tribe", 0)`（见 `docs/key-diff-1.23-vs-1.28.md` 备注）。
+ * `context.getDir("tribe", 0)`（见 `docs/bilimorphe.md` §4.1）。
  * 本项目按行为重写：宿主 Application.onCreate 之后清空该目录，并输出删除统计，
  * 便于实机核对；开关关闭时不安装任何 hook。
  *
