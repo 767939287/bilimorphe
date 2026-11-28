@@ -30,6 +30,9 @@ object SettingsKeys {
     const val SB_CATEGORY = "sb_category"
     const val SKIP_REWARD_AD = "skip_reward_ad"
 
+    /** 空降助手总开关（1.28.6 里对应 SponsorBlockFragment 的整体启用）。 */
+    const val SPONSOR_BLOCK = "sponsor_block"
+
     // ---- 小窗 / 迷你 ----
     const val ALWAYS_MINI_PLAY = "always_mini_play"
     const val MINI_DANMAKU = "mini_danmaku"
@@ -53,6 +56,12 @@ object SettingsKeys {
 
     /** 1.23.3 键名：移除我的页大会员横图区块。 */
     const val REMOVE_VIP_SECTION = "remove_vip_section"
+    /** 1.23.3 键名：净化开屏广告（拦截三个 splash 接口）。 */
+    const val PURIFY_SPLASH = "purify_splash"
+
+    /** 1.23.3 键名：全屏开屏图。 */
+    const val FULL_SPLASH = "full_splash"
+
     /** 1.23.3 键名：播放页伪装未处于多窗口模式。 */
     const val FAKE_NOT_IN_MULTI_WINDOW = "fake_not_in_multi_window"
 
@@ -105,6 +114,9 @@ object SettingsKeys {
         BLOCK_FOLLOW_BUTTON,
         REMOVE_VIP_SECTION,
         FAKE_NOT_IN_MULTI_WINDOW,
+        PURIFY_SPLASH,
+        FULL_SPLASH,
+        SPONSOR_BLOCK,
         FORBID_LIVE_ROOM_AUTO_FLOAT,
         FORBID_LIVE_ROOM_SLIDE_LEFT,
         DISABLE_LIVE_ROOM_DOUBLE_CLICK,

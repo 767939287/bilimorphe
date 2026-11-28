@@ -136,6 +136,14 @@
             android:title="@string/biliroaming_purify_splash_title" />
     </androidx.preference.PreferenceCategory>
 
+    <androidx.preference.PreferenceCategory android:title="空降助手">
+        <androidx.preference.SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="sponsor_block"
+            android:summary="@string/bilimorphe_sponsor_block_summary"
+            android:title="@string/bilimorphe_sponsor_block_title" />
+    </androidx.preference.PreferenceCategory>
+
     <androidx.preference.PreferenceCategory
         android:key="category_always_enabled"
         android:title="@string/biliroaming_always_enabled_title">

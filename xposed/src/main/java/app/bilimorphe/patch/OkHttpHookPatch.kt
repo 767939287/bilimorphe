@@ -26,6 +26,18 @@ object OkHttpHookPatch : Patch(
     private const val INTEGRATIONS = "app.revanced.bilibili.patches.okhttp.OkHttpPatch"
     private const val RETURN_TYPE = "okhttp3.Response"
 
+    /** 开屏接口（命中即返回空数据）。 */
+    private val SPLASH_URLS = listOf(
+        "/x/v2/splash/brand/list",
+        "/x/v2/splash/list",
+        "/x/v2/splash/show",
+    )
+
+    /** 空响应：让宿主认为没有开屏素材。 */
+    private const val EMPTY_SPLASH_RESPONSE = "{\"code\":0,\"message\":\"0\",\"ttl\":1,\"data\":{}}"
+
+    private fun isSplashUrl(url: String): Boolean = SPLASH_URLS.any { url.contains(it) }
+
     private lateinit var integrations: Class<*>
     private lateinit var shouldHook: Method
     private lateinit var hookResponse: Method
@@ -88,6 +100,8 @@ object OkHttpHookPatch : Patch(
         val requestField: Field = findRequestField(call.javaClass) ?: return
         val request = requestField.get(call) as? Request ?: return
         val url = request.url().toString()
+        runCatching { app.bilimorphe.patch.feature.SponsorBlockFeature.onPlayUrl(url) }
+            .onFailure { Logger.e("sponsor hook failed", it) }
         val headers = request.headers()
         val original = Array(headers.size()) { "${headers.name(it)}: ${headers.value(it)}" }
 
@@ -114,6 +128,22 @@ object OkHttpHookPatch : Patch(
         val response = param.result as? Response ?: return
         val url = response.request().url().toString()
         val code = response.code()
+
+        // 本地净化：开屏广告（1.23.3 的 purify_splash 行为，拦三个 splash 接口）
+        if (code == 200 && isSplashUrl(url) &&
+            app.bilimorphe.settings.ModulePrefs.isEnabled(
+                app.bilimorphe.settings.SettingsKeys.PURIFY_SPLASH
+            )
+        ) {
+            val body = response.body()
+            param.result = response.newBuilder()
+                .body(ResponseBody.create(body?.contentType(), EMPTY_SPLASH_RESPONSE))
+                .removeHeader("Content-Encoding")
+                .removeHeader("Content-Length")
+                .build()
+            Logger.i("splash purified: $url")
+            return
+        }
 
         val wanted = shouldHook.invoke(null, url, code) as? Boolean ?: false
         if (!wanted) return

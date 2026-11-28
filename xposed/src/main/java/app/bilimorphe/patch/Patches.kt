@@ -21,6 +21,7 @@ import app.bilimorphe.patch.feature.PlayUrlTweaksFeature
 import app.bilimorphe.patch.feature.PurifyFeature
 import app.bilimorphe.patch.feature.SettingsEntryFeature
 import app.bilimorphe.patch.feature.RemoveVideoScreenshotWatermarkFeature
+import app.bilimorphe.patch.feature.SponsorBlockFeature
 import app.bilimorphe.patch.feature.TextUnfoldFeature
 import app.bilimorphe.patch.feature.TimeAirborneFeature
 import app.bilimorphe.patch.feature.UidCopyFeature
@@ -60,6 +61,7 @@ object Patches {
         SettingsEntryFeature,
         DpiFeature,
         UidCopyFeature,
+        SponsorBlockFeature,
     )
 
     fun forPackage(packageName: String): List<Patch>? =
