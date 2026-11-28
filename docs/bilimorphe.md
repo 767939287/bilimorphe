@@ -3,6 +3,7 @@
 > B 站 LSPosed 运行时模块 · 宿主 `tv.danmaku.bili` 9.21.0 · 最后更新 2026-11-27
 > 本文档是**唯一入口**，已合并原 `handover-2026-11-27.md`、`gap-audit-1.23-vs-1.28.md`、`key-diff-1.23-vs-1.28.md`。
 > 数据文件见 `docs/data/`，历史文档见 `docs/archive/`。
+> 想先看「装上有什么效果」请看 [`README.md`](./README.md)（通俗版），本文是技术手册。
 
 ---
 
