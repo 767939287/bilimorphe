@@ -1,6 +1,7 @@
 package app.bilimorphe.settings
 
 import android.os.Bundle
+import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 
 /**
@@ -18,10 +19,23 @@ class SubSettingsFragment : PreferenceFragmentCompat() {
         val resId = resources.getIdentifier(page, "xml", requireContext().packageName)
         if (resId != 0) {
             setPreferencesFromResource(resId, rootKey)
+        } else {
+            // 页面名写错时不白屏，给一条可诊断的提示
+            preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
+                addPreference(androidx.preference.Preference(requireContext()).apply {
+                    title = "页面缺失：$page"
+                    isEnabled = false
+                })
+            }
         }
     }
 
+    /** 子页内的二级入口（如「显示大小」）同样走映射表。 */
+    override fun onPreferenceTreeClick(preference: Preference): Boolean =
+        SettingsNavigator.open(this, preference) || super.onPreferenceTreeClick(preference)
+
     companion object {
         const val ARG_PAGE = "page"
+        const val ARG_TITLE = "title"
     }
 }

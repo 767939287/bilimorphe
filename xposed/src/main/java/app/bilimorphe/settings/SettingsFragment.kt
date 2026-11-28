@@ -1,7 +1,6 @@
 package app.bilimorphe.settings
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import app.bilimorphe.R
@@ -17,4 +16,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.bilimorphe_index, rootKey)
     }
+
+    /** `android:fragment` / `<extra>` 在 androidx 里都不可靠，跳转统一走映射表。 */
+    override fun onPreferenceTreeClick(preference: Preference): Boolean =
+        SettingsNavigator.open(this, preference) || super.onPreferenceTreeClick(preference)
 }

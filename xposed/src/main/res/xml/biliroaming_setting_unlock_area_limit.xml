@@ -21,12 +21,9 @@
             android:title="@string/biliroaming_allow_mini_play_title"
             android:summary="@string/biliroaming_allow_mini_play_summary" />
         <androidx.preference.Preference
-        android:fragment="app.bilimorphe.settings.SubSettingsFragment"
         android:key="upos_host_open"
         android:title="@string/biliroaming_custom_upos_title"
-        android:persistent="false">
-        <extra android:name="page" android:value="biliroaming_setting_upos" />
-    </androidx.preference.Preference>
+        android:persistent="false" />
         <androidx.preference.Preference
             android:key="test_upos"
             android:title="@string/biliroaming_test_upos_title"

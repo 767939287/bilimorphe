@@ -639,6 +639,25 @@ engine.module.hook(onCreate).intercept { chain ->
 | `CheckBoxGroupPreference`（无 entries，宿主动态生成） | 2 | 只读说明项（`showing_bottom_items` / `showing_drawer_items`） |
 | `RadioGroupEntrancePreference` | 1 | `Preference` + fragment 跳转 |
 
+**问题一二次修复：点了标题变了、内容还是原页（"UI 穿了"）**
+
+上一版实现 `OnPreferenceStartFragmentCallback` 后标题能变，但子页内容不出现。根因：
+**`androidx.preference` 不解析 `<extra>` 标签** —— 反编译 `Preference.class` 只有
+`mExtras` 字段，没有 `"extra"` 字符串。1.23.3 的 XML 靠宿主自己的 PreferenceInflater
+读 `<extra>`，搬到模块后 `pref.extras` 恒为 null → Fragment 拿不到 `page` → 空白，
+返回时标题也不恢复 → 表现为「标题变了内容没变」。
+
+终版方案：
+
+1. XML 只保留 `android:key`，删掉全部 `android:fragment` 与 `<extra>`
+2. 新增 `settings/SettingsNavigator.kt`：维护 **50 条** key → XML 页面名映射
+   （42 条索引页 + 8 条子页二级入口）
+3. `SettingsFragment` / `SubSettingsFragment` 都 override `onPreferenceTreeClick`
+   → `SettingsNavigator.open(this, pref)`
+4. `SettingsActivity.push(fragment)` 压栈；`OnBackStackChangedListener` 按当前
+   Fragment 的 `title` 参数恢复标题，消除「标题残留」
+5. 页面名写错时显示「页面缺失：xxx」而不是白屏
+
 **问题二：闪退日志**
 
 原本只有 `XposedBridge.log`（logcat + LSPosed 日志页）。新增**文件落盘**：

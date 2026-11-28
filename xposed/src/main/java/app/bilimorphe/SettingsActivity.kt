@@ -1,11 +1,10 @@
 package app.bilimorphe
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import app.bilimorphe.settings.SettingsFragment
+import app.bilimorphe.settings.SubSettingsFragment
 
 /**
  * 模块设置入口（LSPosed 管理器里点「模块设置」进入）。
@@ -13,12 +12,11 @@ import app.bilimorphe.settings.SettingsFragment
  * 内容照 1.28.6 的 XML 风格：单个 PreferenceScreen + 分组，见
  * `res/xml/bilimorphe_settings.xml`。
  *
- * **必须实现 [PreferenceFragmentCompat.OnPreferenceStartFragmentCallback]**：
- * `androidx.preference` 里 `android:fragment` 的跳转不是自动的，只有 Activity
- * 实现了该接口，点带 `android:fragment` 的条目才会有反应；否则点了完全没响应
- * （表现就是「点不中 / 穿透到标题」）。
+ * 跳转不依赖 XML：`androidx.preference` 不解析 `<extra>` 标签，键到页面的映射
+ * 由 [app.bilimorphe.settings.SettingsNavigator] 维护，Fragment 在
+ * `onPreferenceTreeClick` 里调用它。
  */
-class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
+class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,41 +25,29 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             supportFragmentManager.beginTransaction()
                 .replace(android.R.id.content, SettingsFragment())
                 .commit()
-        } else {
-            supportActionBar?.title =
-                savedInstanceState.getCharSequence(TITLE_KEY) ?: getString(R.string.app_name)
-        }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putCharSequence(TITLE_KEY, supportActionBar?.title)
-    }
-
-    override fun onPreferenceStartFragment(
-        caller: PreferenceFragmentCompat,
-        pref: Preference,
-    ): Boolean {
-        val className = pref.fragment ?: return false
-        val fragment = runCatching {
-            supportFragmentManager.fragmentFactory.instantiate(classLoader, className)
-        }.getOrElse {
-            Toast.makeText(this, "无法打开：$className", Toast.LENGTH_SHORT).show()
-            return false
         }
 
-        // `<extra android:name="page" android:value="xxx" />` 会被解析进 pref.extras
-        fragment.arguments = pref.extras
-        supportActionBar?.title = pref.title
+        // 返回/前进时按当前 Fragment 的 title 参数恢复标题，避免「标题残留」。
+        supportFragmentManager.addOnBackStackChangedListener { syncTitle() }
+        supportFragmentManager.executePendingTransactions()
+        syncTitle()
+    }
 
+    private fun syncTitle() {
+        val current = supportFragmentManager.findFragmentById(android.R.id.content)
+        val title = current?.arguments?.getCharSequence(SubSettingsFragment.ARG_TITLE)
+        supportActionBar?.title = title ?: getString(R.string.app_name)
+    }
+
+    /** 是否还有其他页面可回退。 */
+    val canGoBack: Boolean get() = supportFragmentManager.backStackEntryCount > 0
+
+    /** 压入一个子页。 */
+    fun push(fragment: androidx.fragment.app.Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(android.R.id.content, fragment)
             .addToBackStack(null)
             .commit()
-        return true
     }
 
-    private companion object {
-        const val TITLE_KEY = "bilimorphe:title"
-    }
 }

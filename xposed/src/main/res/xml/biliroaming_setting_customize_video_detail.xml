@@ -59,12 +59,9 @@
             android:key="fragment_filter_story"
             android:title="@string/biliroaming_filter_story_title" />
         <androidx.preference.Preference
-            android:fragment="app.bilimorphe.settings.SubSettingsFragment"
             android:key="story_ui_style_open"
             android:persistent="false"
-            android:title="@string/biliroaming_story_ui_style_title">
-            <extra android:name="page" android:value="biliroaming_setting_story_ui_style" />
-        </androidx.preference.Preference>
+            android:title="@string/biliroaming_story_ui_style_title" />
         <androidx.preference.Preference
             android:key="fragment_external_downloader"
             android:title="@string/biliroaming_external_downloader_title" />
