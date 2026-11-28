@@ -86,7 +86,7 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 | 13 | Trial quality | `trial_vip_quality` | ✅ | ❌ 实为自建 UI |
 | 14 | Per app language | `prefs_per_app_language` | 仅 1.23（1.28 已删） | — |
 
-### 2.5 为什么「有键无实现」的剩下 12 项难做
+### 2.5 为什么「有键无实现」的剩下 11 项难做
 
 这些补丁在 1.23.3 里用的是**指令级注入**或**字节码结构修改**，hook 做不到等价效果：
 
