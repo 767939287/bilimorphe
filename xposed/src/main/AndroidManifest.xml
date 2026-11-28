@@ -19,7 +19,8 @@
             android:name=".SettingsActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:showForAllUsers="true">
+            android:showForAllUsers="true"
+            android:theme="@style/Theme.BiliMorphe">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />

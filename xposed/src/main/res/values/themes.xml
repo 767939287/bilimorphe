@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  设置页专用主题：**显式禁用系统 ActionBar**，改用布局里的 Toolbar。
+
+  之前用 Theme.AppCompat.DayNight 时，AppCompatActivity 自动创建的 ActionBar
+  与 Fragment 容器叠在一起，表现为「内容顶到状态栏下面、列表点击被标题栏区域吃掉」。
+  改成 NoActionBar + 显式 Toolbar 后，标题栏与内容区各自独立。
+-->
+<resources>
+    <style name="Theme.BiliMorphe" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+    </style>
+</resources>
