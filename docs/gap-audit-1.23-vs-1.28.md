@@ -32,53 +32,74 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 
 分类口径来自 `docs/data/patch-status-1.23.3.tsv` 的 `待移植（运行时 hook）` 组。
 
-### 2.1 已实现（20 项）
+### 2.1 已实现（23 项）
+
+> 2026-11-27 第二轮补齐：全量设置同步 + 复制增强 / 开屏样式 / 音乐通知（标 ★）。
 
 | # | 补丁 | 设置键 | 落点 |
 |---|---|---|---|
 | 1 | Block up recommend ads | `block_up_rcmd_ads` | `PurifyFeature`（`getAdContent()` → null） |
-| 2 | Disable live room double click | `disable_live_room_double_click` | `LiveRoomTweaksFeature` |
-| 2 | Dpi | `display_size` | `DpiFeature` |
-| 3 | Fake not in multi window mode | `fake_not_in_multi_window` | `FakeMultiWindowFeature` |
-| 4 | Forbid live room auto float | `forbid_live_room_auto_float` | `LiveRoomTweaksFeature` |
-| 5 | Forbid live room slide left | `forbid_live_room_slide_left` | `LiveRoomTweaksFeature` |
-| 6 | Forbid switch live room | `forbid_switch_live_room` | `LiveRoomTweaksFeature` |
-| 7 | Force comment time navigable | `time_airborne` | `TimeAirborneFeature` |
-| 8 | Force hardware codec | `force_hw_codec` | `IntegrationCallFeature`（hw codec 规则） |
-| 9 | Hide follow button | `block_follow_button` | `PurifyFeature` |
-| 10 | Number format | `number_format` | `IntegrationCallFeature` |
-| 11 | Player toast | `player_toast` | `IntegrationCallFeature` |
-| 12 | Remove vip section | `remove_vip_section` | `PurifyFeature` |
-| 13 | Save comment images | `save_comment_image` | `IntegrationCallFeature` |
-| 14 | Splash | `purify_splash` | `OkHttpHookPatch`（本次新增） |
-| 15 | Teenager mode | `disable_teenager_dialog` | `IntegrationCallFeature` |
-| 16 | Text fold | `text_unfold` | `TextUnfoldFeature` |
-| 17 | Uid copy no prefix | `uid_copy_no_prefix` | `UidCopyFeature` |
-| 18 | Video default quality | `video_quality` | `IntegrationCallFeature` |
-| 19 | Video default quality | `video_quality` | `IntegrationCallFeature` |
-| 20 | Disable auto select | `disable_auto_select` | `IntegrationCallFeature`（auto-select 规则，⚠️ 未验证） |
+| 2 | ★ Copy enhance | `comment_copy_enhance` | `CopyEnhanceFeature`（DexKit 定位菜单点击 `(Action)V` 与简介复制 `(Z,String)V`） |
+| 3 | ★ Custom splash | `custom_splash` | `SplashModeFeature`（`onViewCreated` → 无自定义图时 alpha=0） |
+| 4 | Disable auto select | `disable_auto_select` | `IntegrationCallFeature`（auto-select 规则，⚠️ 未验证） |
+| 5 | Disable live room double click | `disable_live_room_double_click` | `LiveRoomTweaksFeature` |
+| 6 | Dpi | `display_size` | `DpiFeature` |
+| 7 | Fake not in multi window mode | `fake_not_in_multi_window` | `FakeMultiWindowFeature` |
+| 8 | Forbid live room auto float | `forbid_live_room_auto_float` | `LiveRoomTweaksFeature` |
+| 9 | Forbid live room slide left | `forbid_live_room_slide_left` | `LiveRoomTweaksFeature` |
+| 10 | Forbid switch live room | `forbid_switch_live_room` | `LiveRoomTweaksFeature` |
+| 11 | Force comment time navigable | `time_airborne` | `TimeAirborneFeature` |
+| 12 | Force hardware codec | `force_hw_codec` | `IntegrationCallFeature`（hw codec 规则） |
+| 13 | Hide follow button | `block_follow_button` | `PurifyFeature` |
+| 14 | ★ Music notification | `music_notification` | `MusicNotificationFeature`（样式开关 + 所有返回 `Notification` 的方法） |
+| 15 | Number format | `number_format` | `IntegrationCallFeature` |
+| 16 | Player toast | `player_toast` | `IntegrationCallFeature` |
+| 17 | Remove vip section | `remove_vip_section` | `PurifyFeature` |
+| 18 | Save comment images | `save_comment_image` | `IntegrationCallFeature` |
+| 19 | Splash | `purify_splash` + `full_splash` | `OkHttpHookPatch`（拦接口回空包）+ ★ `SplashModeFeature`（`getMode()` → `"full"`） |
+| 20 | Teenager mode | `disable_teenager_dialog` | `IntegrationCallFeature` |
+| 21 | Text fold | `text_unfold` | `TextUnfoldFeature` |
+| 22 | Uid copy no prefix | `uid_copy_no_prefix` | `UidCopyFeature` |
+| 23 | Video default quality | `video_quality` | `IntegrationCallFeature` |
 
-### 2.2 有设置键、但代码里没有实现（15 项）— **最高优先级缺口**
+> 另有 `no_colorful_danmaku`（**不在 47 项内**，1.23.3 由 `DmSegMobile` protobuf hook 承载）：
+> 此前一直不生效的原因是开关读不到，`SettingsSyncFeature` 已打通。
+
+### 2.2 有设置键、但代码里没有实现（12 项）— **最高优先级缺口**
 
 判断方法：`SettingsKeys.kt` 里无对应常量，且 `grep -rl '"<键>"' xposed/src/main/java | grep -v SettingsKeys` 为 0。
 
+> 2026-11-27 修订：`comment_copy_enhance`、`custom_splash`、`music_notification` 已实现，移入 §2.1。
+
 | # | 补丁 | 设置键 | 两版都有键 | 1.28.6 参考实现 |
-|---|---|---|---|
+|---|---|---|---|---|
 | 1 | Auto like | `auto_like` | ✅ | 需定位（高成本） |
-| 2 | Copy enhance | `comment_copy_enhance` | ✅ | `kofua.Uui`（5 处调用） |
-| 3 | Custom splash | `custom_splash` | ✅ | `kofua.WIP` |
-| 4 | Custom theme color | `custom_theme` | ✅ | `kofua.SLT`/`jmr`/`oiS` |
-| 5 | Dark switch | `switch_dark_dialog` | ✅ | 待定位 |
-| 6 | Default playback speed | `default_playback_speed` | ✅ | 待定位 |
-| 7 | Drawer | `drawer` | ✅ | `kofua.Dxs`/`FXjb`/`ZXc` |
+| 2 | Custom theme color | `custom_theme` | ✅ | `kofua.SLT`/`jmr`/`oiS`（❌ 见 §2.5） |
+| 3 | Dark switch | `switch_dark_dialog` | ✅ | `kofua.mhab`（❌ 需 Fragment 接口代理） |
+| 4 | Default playback speed | `default_playback_speed` | ✅ | 待定位（❌ 指令级注入） |
+| 5 | Drawer | `drawer` | ✅ | `kofua.Dxs`/`FXjb`/`ZXc`（❌ 需 setSuperClass） |
 | 8 | Forbid auto subscribe | `disable_auto_subscribe` | 仅 1.23 | — |
-| 9 | Long press playback speed | `long_press_playback_speed` | ✅ | 待定位 |
-| 10 | Music notification | `music_notification` | ✅ | `kofua.FIP` |
-| 11 | Override playback speed | `playback_speed_override` | ✅ | 待定位 |
-| 12 | Remember playback speed | `remember_playback_speed` | ✅ | `kofua.hvF`（⏸ 需跨进程+播放器两端） |
-| 13 | Subtitle import and save | `subtitle_import_save` | ✅ | 依赖注入布局，难 |
-| 14 | Trial quality | `trial_vip_quality` | ✅ | `kofua.Iymb`（实为自建 UI，⏸） |
-| 15 | Per app language | `prefs_per_app_language` | 仅 1.23（1.28 已删） | — |
+| 9 | Long press playback speed | `long_press_playback_speed` | ✅ | ❌ 指令级注入 |
+| 10 | Override playback speed | `playback_speed_override` | ✅ | ❌ 需改列表常量 |
+| 11 | Remember playback speed | `remember_playback_speed` | ✅ | ❌ 跨进程 + 播放器两端 |
+| 12 | Subtitle import and save | `subtitle_import_save` | ✅ | ❌ 依赖注入布局 |
+| 13 | Trial quality | `trial_vip_quality` | ✅ | ❌ 实为自建 UI |
+| 14 | Per app language | `prefs_per_app_language` | 仅 1.23（1.28 已删） | — |
+
+### 2.5 为什么「有键无实现」的剩下 12 项难做
+
+这些补丁在 1.23.3 里用的是**指令级注入**或**字节码结构修改**，hook 做不到等价效果：
+
+| 补丁 | 补丁实际动作 | 为何 hook 不行 |
+|---|---|---|
+| Custom theme color | 把宿主私有 `Map` 字段改 public 后直接 return；把私有构造器改 public 用于 `newTheme()` | 运行时无法改字段/构造器可见性；`newTheme` 需要构造宿主对象 |
+| Drawer | 给 `DrawerLayoutEx.LayoutParamsEx` 改父类（`setSuperClass`）并调宿主 `DrawerLayout` 私有字段 | 运行时无法改继承关系 |
+| Default / Long press playback speed | 在 `onPrepared`、`TripleSpeedService` 内部插入 `invoke-static` 改参数 | hook 只能改方法返回值，无法「只在初始速度处」生效，会干扰用户手动调速 |
+| Override playback speed | 在设置页 `TextView` 赋值后插指令替换速度列表 | 需在 UI 构建中间插入 |
+| Remember playback speed | 需要给 `PlaybackStateCompat` 新增方法 | 运行时无法新增方法 |
+| Dark switch | `listener as Fragment` 强转 + 调 `switchDarkMode_Origin`（注入时新增） | 接口代理无法同时是 Fragment |
+| Subtitle import and save | 依赖注入后的布局 id 与方法 | 见 §5.2（宿主已无该类） |
+| Auto like | 补丁本身逻辑量大，且需播放器事件回调 | 可做但成本高，暂缓 |
 
 ### 2.3 无独立设置键的纯行为补丁（11 项）— 低价值/难做
 
@@ -115,7 +136,8 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 | AI 字幕翻译 | `ai_subtitle_translation_prompt` `category_ai_subtitle_translation` `auto_select_ai_subtitle` `auto_generate_subtitle` | ❌ 未实现 |
 | AI 视频过滤 | `ai_video_filter_enabled` `ai_video_filter_prompt` `ai_config` `ai_provider_configs` | ⚠️ 仅 `MiniPlayerProbeFeature` 里的探测，无实际过滤 |
 | 小窗 / 迷你播放 | `always_mini_play` `mini_danmaku` `mini_follow_full` `mini_subtitle` | ⚠️ probe 模式，未接管 `MiniPlayerContainer` |
-| 弹幕配色 | `no_colorful_danmaku` | ❌ 有键无实现（两版都有） |
+
+> `no_colorful_danmaku` 已由 `SettingsSyncFeature` + `DmSegMobile` 打通，见 §2.1。
 
 ---
 
@@ -124,12 +146,12 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 | 口径 | 数量 |
 |---|---|
 | 1.23.3 运行时补丁 | 47 |
-| ├ 已实现 | 20 |
-| ├ 有键无实现（**可做**） | 15 |
+| ├ 已实现 | 24 |
+| ├ 有键无实现 | 12 |
 | ├ 无键纯行为（低价值/难） | 11 |
 | └ 确认不可行 | 1 |
 | — | — |
-| 1.28.6 独有能力缺口 | 4 类能力（AI×2、小窗、弹幕配色） |
+| 1.28.6 独有能力缺口 | 3 类能力（AI×2、小窗） |
 | 设置键缺口 | 0（仅缺 5 个分组导航键 + 3 个已决定不做的键） |
 
 **下一步建议顺序**（按「可做 × 用户可见」排序）：
