@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <app.revanced.bilibili.widget.CheckBoxGroupPreference
+    <androidx.preference.MultiSelectListPreference
         android:entries="@array/biliroaming_filter_story_entries"
         android:entryValues="@array/biliroaming_filter_story_values"
         android:key="filter_story"

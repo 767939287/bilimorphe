@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <app.revanced.bilibili.widget.CheckBoxGroupPreference
-        android:key="showing_bottom_items"
-        android:persistent="true" />
+    <androidx.preference.Preference
+        android:key="showing_bottom_items_info"
+        android:persistent="false"
+        android:summary="该列表由宿主动态生成，请直接在 App 内调整（模块侧无法安全编辑）" />
 </androidx.preference.PreferenceScreen>

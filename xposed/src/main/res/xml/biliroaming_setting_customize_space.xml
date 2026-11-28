@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <app.revanced.bilibili.widget.CheckBoxGroupPreference
+    <androidx.preference.MultiSelectListPreference
         android:key="customize_space"
         android:persistent="true"
         android:title="@string/biliroaming_customize_space_summary"

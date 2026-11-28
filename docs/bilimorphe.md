@@ -620,6 +620,25 @@ engine.module.hook(onCreate).intercept { chain ->
    - 8 个入口项 → `Preference` + `android:fragment` + `<extra page="...">`（恢复二级跳转）
    - 1 个无 key 的孤儿单选组 → 注释掉
 
+**问题一补充：点击某些项直接闪退**
+
+还有两类控件在模块进程里**加载即崩**：
+
+- `app.revanced.bilibili.widget.CheckBoxGroupPreference`（12 处，多选组）
+- `app.revanced.bilibili.widget.RadioGroupEntrancePreference`（1 处，入口）
+
+它们虽是 integrations 的类、能加载，但 `CheckBoxGroupPreference` 的**静态初始化块**就调用
+`Utils.getResId("radioEntrySummaries", "attr")`，而 `Utils.context` 只在宿主进程被赋值 →
+模块进程里一点击就 `ExceptionInInitializerError` → 闪退。
+
+修复：
+
+| 原控件 | 处数 | 换成 |
+|---|---|---|
+| `CheckBoxGroupPreference`（带 entries） | 10 | `MultiSelectListPreference`（entries/values 长度已逐项校验一致） |
+| `CheckBoxGroupPreference`（无 entries，宿主动态生成） | 2 | 只读说明项（`showing_bottom_items` / `showing_drawer_items`） |
+| `RadioGroupEntrancePreference` | 1 | `Preference` + fragment 跳转 |
+
 **问题二：闪退日志**
 
 原本只有 `XposedBridge.log`（logcat + LSPosed 日志页）。新增**文件落盘**：
