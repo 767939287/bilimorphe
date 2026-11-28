@@ -15,7 +15,7 @@ class MainHook : XposedModule() {
         if (patches.isEmpty()) return
 
         try {
-            val engine = PatchEngine(param)
+            val engine = PatchEngine(param, this)
             // 不再只处理首进程：B 站有 158 处 android:process，
             // 下载/播放等能力只在子进程里才有意义。
             // 每个补丁用 ProcessScope 自己声明适用范围。

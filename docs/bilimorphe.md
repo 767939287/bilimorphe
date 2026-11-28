@@ -16,6 +16,8 @@
 | 设置开关 | **223 / 223** | ✅ 全覆盖（模块共 337 键） |
 | 设置页 / 文案 | 43 页 / 574 条 | ✅ |
 | 1.23.3 运行时补丁 | 25 / 47 已实现 | ⚠️ 10 项指令级注入，hook 做不到 |
+| libxposed API | **102**（`minApiVersion=targetApiVersion=102`） | ✅ 已升级 |
+| hook 层 API | 1 / 34 迁移到 modern | ⚠️ 其余仍用 legacy `XposedBridge` |
 | APK | 7.3 MB | ✅ 可构建 |
 | **实机验证** | **0 次** | ❌ 最大风险 |
 
@@ -323,6 +325,38 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 
 1.23.3 用 `extra:key:fragment` 指向自己的 Fragment，运行时不可行：我们的 Fragment 必须继承宿主 `BasePreferenceFragment`（编译期没有该类）；宿主会强转 Fragment 类型，模块自带 androidx 副本必失败；除非引入 DexMaker 运行时生成子类。现状是「入口寄生 + 跳转模块 Activity」。
 
+### 5.5 ⚠️ 技术债：legacy hook API 待迁移
+
+**现状**：模块入口已用 libxposed **API 102**（`XposedModule.onPackageReady`），但 hook 内部
+仍大量使用 legacy `de.robv.android.xposed.XposedBridge`。两者可在同一进程共存（LSPosed 同时
+提供两套），已在 `StartupProbePatch` 上验证新 API 可用。
+
+**规模**：36 个文件、55 处 `XposedBridge.` 调用。
+
+**迁移对照**：
+
+| legacy | modern（libxposed 102） |
+|---|---|
+| `XposedBridge.hookMethod(m, object : XC_MethodHook { before/after })` | `module.hook(m).intercept { chain -> val r = chain.proceed(); …; r }` |
+| `param.thisObject` / `param.args` | `chain.thisObject` / `chain.args` |
+| `param.result = x`（after） | 直接返回 `x` |
+| `param.result = null`（before 跳过） | `chain.proceedWith(result)` 或直接返回 |
+| `XposedBridge.invokeOriginalMethod(m, self, args)` | 在同一 `intercept` 内 `chain.proceed()`（需重入标志） |
+| `XposedHelpers.findClass(name, loader)` | `Class.forName(name, false, loader)`（多数已如此） |
+| `XposedHelpers.callMethod(obj, name, …)` | 普通反射 |
+| `XSharedPreferences` | **无直接对应**，需另寻方案（见下） |
+
+**难点**：
+
+1. **`XSharedPreferences` 没有 modern 等价物**。当前 `ModulePrefs` 依赖它跨进程读模块 prefs；
+   若 legacy 移除，需要改成「设置变更时通过广播/文件同步给宿主进程」。
+2. `invokeOriginalMethod` **重入**语义要换成 `chain.proceed()` + 标志位，`DarkSwitchFeature`
+   这类「拦下→弹窗→重放」的写法需要逐个重写。
+3. 30 个 Feature 一旦迁移，**必须实机回归**，否则无法判断是迁移引入还是原有问题。
+
+**建议节奏**：先在有设备时迁 2–3 个简单补丁验证（`StartupProbePatch` 已作为模板），
+再按「无重入、无 prefs」的补丁分批推进；`XSharedPreferences` 方案确定前不要动 `ModulePrefs`。
+
 ---
 
 ## 6. 下一步（按优先级）
@@ -540,6 +574,30 @@ after 转发；`ThreadLocal` 防重入（integrations 内部会重新赋值 `web
 也会暴露 `hooker` 对象。上游即如此，本次未额外收紧。
 
 **影响面**：所有进程；只调一次代理构造，正常浏览行为不变。
+
+---
+
+### 2026-11-27 · 第七轮：升级到 libxposed API 102（本轮）
+
+**做了什么**：
+
+1. `module.prop`：`minApiVersion/targetApiVersion` 101 → **102**
+2. `PatchEngine` 增加 `module: XposedModule` 字段，补丁可通过它使用 modern API
+3. `StartupProbePatch` 迁到 modern 写法，作为后续迁移模板：
+
+```kotlin
+engine.module.hook(onCreate).intercept { chain ->
+    val result = chain.proceed()
+    (chain.thisObject as? Application)?.let { … }
+    result
+}
+```
+
+**为什么现在只升声明、不整体迁移**：legacy `XposedBridge` 与 modern API 在 LSPosed 下共存，
+升级 `module.prop` 不影响现有 30 个补丁；但整体迁移涉及 36 文件 / 55 处调用，且
+`XSharedPreferences` 没有 modern 对应物，必须在有设备时逐批验证。维护情况记入 §5.5。
+
+**影响面**：仅元数据与 1 个补丁；其余 hook 行为不变。
 
 ---
 

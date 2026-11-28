@@ -3,13 +3,13 @@ package app.bilimorphe.patch
 import android.app.Application
 import app.bilimorphe.PatchEngine
 import app.bilimorphe.util.Logger
-import de.robv.android.xposed.XC_MethodHook
-import de.robv.android.xposed.XposedBridge
 
 /**
  * Verification patch: logs module and host version information when the host
  * application starts. It does not alter any behaviour and is used to confirm the
  * runtime pipeline is working.
+ *
+ * 已迁移到 libxposed 新 API（`hook(...).intercept { }`），作为其余补丁的迁移模板。
  */
 object StartupProbePatch : Patch(
     name = "Startup probe",
@@ -19,9 +19,10 @@ object StartupProbePatch : Patch(
         val hostClass = engine.classLoader.loadClass(engine.hostClassName)
         val onCreate = hostClass.getMethod("onCreate")
 
-        XposedBridge.hookMethod(onCreate, object : XC_MethodHook() {
-            override fun afterHookedMethod(param: MethodHookParam) {
-                val app = param.thisObject as Application
+        engine.module.hook(onCreate).intercept { chain ->
+            val result = chain.proceed()
+            val app = chain.thisObject as? Application
+            if (app != null) {
                 val info = runCatching {
                     app.packageManager.getPackageInfo(app.packageName, 0)
                 }.getOrNull()
@@ -31,7 +32,8 @@ object StartupProbePatch : Patch(
                         "version=${info?.versionName} code=${info?.longVersionCode}"
                 )
             }
-        })
+            result
+        }
 
         Logger.i("startup probe installed")
     }

@@ -1,14 +1,19 @@
 package app.bilimorphe
 
+import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import java.lang.reflect.Method
 
 /**
  * Per process patching context. Provides host class loading and reflective lookup
  * helpers shared by all patches.
+ *
+ * [module] 是 libxposed 的模块实例，用于走**新 API**（`hook(...).intercept { }`）。
+ * 尚未迁移的补丁仍使用 legacy `XposedBridge`，两者可在同一进程共存。
  */
 class PatchEngine(
     internal val param: XposedModuleInterface.PackageReadyParam,
+    val module: XposedModule,
 ) {
     val classLoader: ClassLoader get() = param.classLoader
 
