@@ -1,11 +1,11 @@
 package app.bilimorphe.patch
 
 import app.bilimorphe.patch.feature.BlockBackFeature
-import app.bilimorphe.patch.feature.AreaUnlockFeature
 import app.bilimorphe.patch.feature.BottomTabFeature
 import app.bilimorphe.patch.feature.ColorOsTransitionsFeature
 import app.bilimorphe.patch.feature.CommentTweaksFeature
 import app.bilimorphe.patch.feature.ConfigOverrideFeature
+import app.bilimorphe.patch.feature.CopyEnhanceFeature
 import app.bilimorphe.patch.feature.DisableHotPatchFeature
 import app.bilimorphe.patch.feature.DpiFeature
 import app.bilimorphe.patch.feature.FakeMultiWindowFeature
@@ -16,11 +16,14 @@ import app.bilimorphe.patch.feature.LiveRoomTweaksFeature
 import app.bilimorphe.patch.feature.MainScreenTweaksFeature
 import app.bilimorphe.patch.feature.MiniPlayerProbeFeature
 import app.bilimorphe.patch.feature.MossHookFeature
+import app.bilimorphe.patch.feature.MusicNotificationFeature
 import app.bilimorphe.patch.feature.PicNoFoldFeature
 import app.bilimorphe.patch.feature.PlayUrlTweaksFeature
 import app.bilimorphe.patch.feature.PurifyFeature
 import app.bilimorphe.patch.feature.SettingsEntryFeature
+import app.bilimorphe.patch.feature.SettingsSyncFeature
 import app.bilimorphe.patch.feature.RemoveVideoScreenshotWatermarkFeature
+import app.bilimorphe.patch.feature.SplashModeFeature
 import app.bilimorphe.patch.feature.SponsorBlockFeature
 import app.bilimorphe.patch.feature.TextUnfoldFeature
 import app.bilimorphe.patch.feature.TimeAirborneFeature
@@ -43,6 +46,7 @@ object Patches {
         PicNoFoldFeature,
         ConfigOverrideFeature,
         CommentTweaksFeature,
+        CopyEnhanceFeature,
         LiveDataCleanupFeature,
         PlayUrlTweaksFeature,
         MainScreenTweaksFeature,
@@ -53,14 +57,16 @@ object Patches {
         TimeAirborneFeature,
         PurifyFeature,
         MossHookFeature,
+        MusicNotificationFeature,
         IntegrationCallFeature,
         FakeMultiWindowFeature,
         LiveRoomTweaksFeature,
         TextUnfoldFeature,
-        AreaUnlockFeature,
+        SettingsSyncFeature,
         SettingsEntryFeature,
         DpiFeature,
         UidCopyFeature,
+        SplashModeFeature,
         SponsorBlockFeature,
     )
 

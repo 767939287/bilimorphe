@@ -25,13 +25,15 @@ object ModulePrefs {
     }
 
     /** 读取布尔开关；任何异常都按关闭处理（fail-open：不 hook 宿主）。 */
-    fun isEnabled(key: String): Boolean {
-        val p = prefs ?: return false
+    fun isEnabled(key: String): Boolean = getBoolean(key, false)
+
+    fun getBoolean(key: String, default: Boolean): Boolean {
+        val p = prefs ?: return default
         return runCatching {
             p.reload()
-            p.getBoolean(key, false)
+            p.getBoolean(key, default)
         }.onFailure { Logger.e("read pref failed: $key", it) }
-            .getOrDefault(false)
+            .getOrDefault(default)
     }
 
     /** 读取字符串项（提示词、代理地址等）。 */
@@ -42,5 +44,77 @@ object ModulePrefs {
             p.getString(key, default) ?: default
         }.onFailure { Logger.e("read pref failed: $key", it) }
             .getOrDefault(default)
+    }
+
+    fun getInt(key: String, default: Int = 0): Int {
+        val p = prefs ?: return default
+        return runCatching {
+            p.reload()
+            p.getInt(key, default)
+        }.onFailure { Logger.e("read pref failed: $key", it) }
+            .getOrDefault(default)
+    }
+
+    fun getLong(key: String, default: Long = 0L): Long {
+        val p = prefs ?: return default
+        return runCatching {
+            p.reload()
+            p.getLong(key, default)
+        }.onFailure { Logger.e("read pref failed: $key", it) }
+            .getOrDefault(default)
+    }
+
+    fun getFloat(key: String, default: Float = 0f): Float {
+        val p = prefs ?: return default
+        return runCatching {
+            p.reload()
+            p.getFloat(key, default)
+        }.onFailure { Logger.e("read pref failed: $key", it) }
+            .getOrDefault(default)
+    }
+
+    fun getStringSet(key: String, default: Set<String> = emptySet()): Set<String> {
+        val p = prefs ?: return default
+        return runCatching {
+            p.reload()
+            p.getStringSet(key, default) ?: default
+        }.onFailure { Logger.e("read pref failed: $key", it) }
+            .getOrDefault(default)
+    }
+
+    /**
+     * 模块 prefs 里是否真的写了这个键。
+     *
+     * 同步到 integrations 前必须先判断：模块侧没设置过的键要保留 integrations 自己的默认值，
+     * 否则会把「默认开启」的功能一并关掉。
+     */
+    fun contains(key: String): Boolean {
+        val p = prefs ?: return false
+        return runCatching {
+            p.reload()
+            p.contains(key)
+        }.getOrDefault(false)
+    }
+
+    /**
+     * 按 [template] 的类型读取同类型值，**类型不匹配时返回 null**。
+     *
+     * 用于把模块设置同步给 integrations：模块设置页可能用 EditText 存字符串，
+     * 而 integrations 期望的是 Float，这时应当跳过而不是退化成默认值。
+     */
+    fun read(key: String, template: Any): Any? {
+        val p = prefs ?: return null
+        return runCatching {
+            p.reload()
+            when (template) {
+                is Boolean -> p.getBoolean(key, template)
+                is Float -> p.getFloat(key, template)
+                is Long -> p.getLong(key, template)
+                is Int -> p.getInt(key, template)
+                is String -> p.getString(key, template)
+                is Set<*> -> p.getStringSet(key, null)
+                else -> null
+            }
+        }.getOrNull()
     }
 }
