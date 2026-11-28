@@ -30,10 +30,13 @@
             android:key="auto_receive_coupon"
             android:summary="@string/biliroaming_auto_receive_coupon_summary"
             android:title="@string/biliroaming_auto_receive_coupon_title" />
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:key="display_size"
-            android:persistent="true"
-            android:title="@string/biliroaming_display_size_title" />
+        <androidx.preference.Preference
+        android:fragment="app.bilimorphe.settings.SubSettingsFragment"
+        android:key="display_size_open"
+        android:title="@string/biliroaming_display_size_title"
+        android:persistent="false">
+        <extra android:name="page" android:value="biliroaming_setting_display_size" />
+    </androidx.preference.Preference>
         <androidx.preference.SwitchPreferenceCompat
             android:key="enable_av"
             android:summary="@string/biliroaming_enable_av_summary"

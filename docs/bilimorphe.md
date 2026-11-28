@@ -601,6 +601,40 @@ engine.module.hook(onCreate).intercept { chain ->
 
 ---
 
+### 2026-11-27 · 第八轮：修设置页点击穿透 + 日志落盘（本轮）
+
+**问题一：设置页点了没反应（"穿过标题"）**
+
+两个根因：
+
+1. **`android:fragment` 跳转不会自动发生**。`androidx.preference` 里只有 Activity 实现了
+   `PreferenceFragmentCompat.OnPreferenceStartFragmentCallback`，点带 `android:fragment`
+   的条目才会有反应。`SettingsActivity` 之前没实现 → 索引页 **42 个条目全部点不动**。
+   修复：实现该回调，`replace(android.R.id.content, fragment)` + `addToBackStack`，
+   并把 `<extra>` 解析出的 `pref.extras` 作为 Fragment 参数、同步 ActionBar 标题。
+2. **14 个 XML 里用了宿主的自定义 Preference 类**（`RadioGroupPreference` 10 处、
+   `BLRadioGroupEntrancePreference` 8 处）。这些类在模块进程里不存在 →
+   `setPreferencesFromResource` 抛 `InflateException` → 整页白屏。
+   修复：
+   - 9 个单选组 → `ListPreference` + `biliroaming_arrays.xml` 里已有的 entries/values（功能完整保留）
+   - 8 个入口项 → `Preference` + `android:fragment` + `<extra page="...">`（恢复二级跳转）
+   - 1 个无 key 的孤儿单选组 → 注释掉
+
+**问题二：闪退日志**
+
+原本只有 `XposedBridge.log`（logcat + LSPosed 日志页）。新增**文件落盘**：
+
+```
+/sdcard/Android/data/tv.danmaku.bili/files/bilimorphe/module.log
+```
+
+`BridgePatch` 在 `attachBaseContext` 后调用 `Logger.attach(app)`，之后所有 `Logger.i/e`
+同时异步追加到该文件（1 MB 滚动成 `module.log.1`）。没有 adb 也能把日志取出来。
+
+**影响面**：仅模块自己的设置 Activity 与资源；宿主行为不变。
+
+---
+
 ### 文档演进
 
 | 提交 | 说明 |

@@ -58,9 +58,12 @@
             android:key="dynamic_no_up_recall"
             android:summary="@string/biliroaming_dynamic_no_up_recall_summary"
             android:title="@string/biliroaming_dynamic_no_up_recall_title" />
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:key="pegasus_cover_ratio"
-            android:persistent="true"
-            android:title="@string/biliroaming_pegasus_cover_ratio_title" />
+        <androidx.preference.Preference
+        android:fragment="app.bilimorphe.settings.SubSettingsFragment"
+        android:key="pegasus_cover_ratio_open"
+        android:title="@string/biliroaming_pegasus_cover_ratio_title"
+        android:persistent="false">
+        <extra android:name="page" android:value="biliroaming_setting_cover_ratio" />
+    </androidx.preference.Preference>
     </androidx.preference.PreferenceCategory>
 </androidx.preference.PreferenceScreen>

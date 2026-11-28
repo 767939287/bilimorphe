@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <tv.danmaku.bili.widget.RadioGroupPreference
+    <androidx.preference.ListPreference
+        android:entries="@array/biliroaming_full_screen_quality_entries"
+        android:entryValues="@array/biliroaming_full_screen_quality_values"
         android:key="full_screen_quality"
-        android:persistent="true"
         android:title="@string/biliroaming_full_screen_quality_wifi_summary" />
 </androidx.preference.PreferenceScreen>

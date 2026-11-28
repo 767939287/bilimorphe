@@ -3,18 +3,27 @@
     <androidx.preference.PreferenceCategory
         android:key="category_quality"
         android:title="@string/biliroaming_quality_title">
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:key="half_screen_quality"
-            android:persistent="true"
-            android:title="@string/biliroaming_half_screen_quality_title" />
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:key="full_screen_quality"
-            android:persistent="true"
-            android:title="@string/biliroaming_full_screen_quality_wifi_title" />
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:key="full_screen_quality_mobile"
-            android:persistent="true"
-            android:title="@string/biliroaming_full_screen_quality_mobile_title" />
+        <androidx.preference.Preference
+        android:fragment="app.bilimorphe.settings.SubSettingsFragment"
+        android:key="half_screen_quality_open"
+        android:title="@string/biliroaming_half_screen_quality_title"
+        android:persistent="false">
+        <extra android:name="page" android:value="biliroaming_setting_half_screen_quality" />
+    </androidx.preference.Preference>
+        <androidx.preference.Preference
+        android:fragment="app.bilimorphe.settings.SubSettingsFragment"
+        android:key="full_screen_quality_open"
+        android:title="@string/biliroaming_full_screen_quality_wifi_title"
+        android:persistent="false">
+        <extra android:name="page" android:value="biliroaming_setting_full_screen_quality" />
+    </androidx.preference.Preference>
+        <androidx.preference.Preference
+        android:fragment="app.bilimorphe.settings.SubSettingsFragment"
+        android:key="full_screen_quality_mobile_open"
+        android:title="@string/biliroaming_full_screen_quality_mobile_title"
+        android:persistent="false">
+        <extra android:name="page" android:value="biliroaming_setting_full_screen_quality_mobile" />
+    </androidx.preference.Preference>
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
@@ -24,9 +33,13 @@
             android:key="auto_generate_subtitle"
             android:summary="@string/biliroaming_generate_subtitle_summary"
             android:title="@string/biliroaming_generate_subtitle_title" />
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:persistent="true"
-            android:title="@string/biliroaming_subtitle_translate_server_title" />
+        <androidx.preference.Preference
+            android:fragment="app.bilimorphe.settings.SubSettingsFragment"
+            android:key="subtitle_translate_server_open"
+            android:persistent="false"
+            android:title="@string/biliroaming_subtitle_translate_server_title">
+            <extra android:name="page" android:value="biliroaming_setting_subtitle_translate_server" />
+        </androidx.preference.Preference>
         <androidx.preference.Preference
             android:key="customize_subtitle_style"
             android:title="@string/biliroaming_subtitle_style_title" />
@@ -66,10 +79,10 @@
     <androidx.preference.PreferenceCategory
         android:key="category_other"
         android:title="@string/biliroaming_other_title">
-        <tv.danmaku.bili.widget.preference.BLRadioGroupEntrancePreference
-            android:key="player_version"
-            android:persistent="true"
-            android:title="@string/biliroaming_player_version_title" />
+        <androidx.preference.Preference
+        android:key="player_version_open"
+        android:title="@string/biliroaming_player_version_title"
+        android:persistent="false" />
         <androidx.preference.SwitchPreferenceCompat
             android:key="remember_lossless_setting"
             android:title="@string/biliroaming_remember_lossless_setting_title" />

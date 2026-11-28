@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <tv.danmaku.bili.widget.RadioGroupPreference
-        android:key="player_version"
-        android:persistent="true" />
+    <androidx.preference.ListPreference
+        android:entries="@array/biliroaming_player_version_entries"
+        android:entryValues="@array/biliroaming_player_version_values"
+        android:key="player_version" />
 </androidx.preference.PreferenceScreen>

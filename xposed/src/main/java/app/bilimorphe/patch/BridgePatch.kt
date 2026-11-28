@@ -33,6 +33,9 @@ object BridgePatch : Patch(
     private fun initialize(app: Application, engine: PatchEngine) {
         injectHostClassLoader(engine.classLoader)
 
+        // 先把日志落盘接上，后面任何一步失败都能在文件里看到。
+        Logger.attach(app)
+
         runCatching {
             val utils = Class.forName("app.revanced.bilibili.utils.Utils", true, moduleLoader)
             utils.getField("context").set(null, app)
