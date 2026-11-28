@@ -59,6 +59,11 @@
         <PreferenceCategory
             android:key="category_ai_subtitle_translation"
             android:title="@string/bilimorphe_category_ai_subtitle_translation_title">
+            <SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="ai_subtitle_translation"
+                android:summary="@string/bilimorphe_ai_subtitle_translation_summary"
+                android:title="@string/bilimorphe_ai_subtitle_translation_title" />
             <Preference
                 android:key="ai_subtitle_translation_prompt"
                 android:title="@string/bilimorphe_ai_subtitle_translation_prompt_title" />

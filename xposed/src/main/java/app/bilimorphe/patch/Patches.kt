@@ -1,5 +1,6 @@
 package app.bilimorphe.patch
 
+import app.bilimorphe.patch.feature.AiSubtitleFeature
 import app.bilimorphe.patch.feature.BlockBackFeature
 import app.bilimorphe.patch.feature.BottomTabFeature
 import app.bilimorphe.patch.feature.ColorOsTransitionsFeature
@@ -44,6 +45,7 @@ object Patches {
         DisableHotPatchFeature,
         DarkSwitchFeature,
         BlockBackFeature,
+        AiSubtitleFeature,
         RemoveVideoScreenshotWatermarkFeature,
         PicNoFoldFeature,
         ConfigOverrideFeature,

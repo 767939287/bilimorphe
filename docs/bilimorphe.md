@@ -11,7 +11,7 @@
 
 | 指标 | 值 | 状态 |
 |---|---|---|
-| 用户功能 | **47 项** | ✅ 已实现（均未实机验证） |
+| 用户功能 | **48 项** | ✅ 已实现（均未实机验证） |
 | 基础设施 | 7 项 | ✅ |
 | 设置开关 | **223 / 223** | ✅ 全覆盖（模块共 337 键） |
 | 设置页 / 文案 | 43 页 / 574 条 | ✅ |
@@ -23,7 +23,7 @@
 
 ---
 
-## 1. 已实现功能（47 项）
+## 1. 已实现功能（48 项）
 
 > 所有开关默认关闭。来源：`1.28` = 1.28.6 独有，`1.23` = 1.23.3 能力，`自研` = 两版都没有。
 
@@ -86,7 +86,7 @@
 | 数字格式化 | `number_format` | `HomeUserCenterFragment.Zf(AccountMine,Z)` → `NumberFormatPatch.onMineBindAccountState` | 1.23 |
 | 复制 UID 去前缀 | `uid_copy_no_prefix` | hook 剪贴板 `setText`/`setPrimaryClip`，去掉 `UID:` 前缀 | 1.23 |
 
-### 1.5 系统与配置（10 项）
+### 1.5 系统与配置（11 项）
 
 | 功能 | 设置键 | 实现 | 来源 |
 |---|---|---|---|
@@ -100,6 +100,7 @@
 | 净化开屏页面 | `purify_splash` | 网络层拦 `/x/v2/splash/{brand/list,list,show}` → 回 `{"data":{}}` | 1.23 |
 | 开屏样式 | `full_splash` / `custom_splash` | `SplashModeFeature`：`BrandShowInfo.getMode()` → `"full"`；开屏 Fragment 无图时 alpha=0 | 1.23 |
 | 音乐通知 | `music_notification` | `MusicNotificationFeature`：系统媒体样式开关 → true；所有返回 `Notification` 的方法重塑 | 1.23 |
+| AI 字幕翻译 | `ai_subtitle_translation` | `AiSubtitleFeature`：`DeviceDecision.getBoolean("ff_player_ai_language_subtitle")` → true；`DanmakuResolveParams.getRequestSubtitle()` 非直播时 → true | IL |
 
 ---
 
@@ -267,9 +268,9 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 
 | 能力 | 键 | 当前状态 |
 |---|---|---|
-| AI 字幕翻译 | `ai_subtitle_translation_prompt` `category_ai_subtitle_translation` `auto_select_ai_subtitle` `auto_generate_subtitle` | ❌ 未实现 |
-| AI 视频过滤 | `ai_video_filter_enabled` `ai_video_filter_prompt` `ai_config` `ai_provider_configs` | ⚠️ 仅探针，无实际过滤 |
-| 小窗 / 迷你播放 | `always_mini_play` `mini_danmaku` `mini_follow_full` `mini_subtitle` | ⚠️ probe 模式，未接管 `MiniPlayerContainer` |
+| AI 字幕翻译 | `ai_subtitle_translation` | ✅ **已实现**（`AiSubtitleFeature`）：只解锁客户端资格，语言轨与翻译仍由 B 站服务端完成 —— 做法来自 Bilibili_Innocent_Lab 的 `PlayerAiSubtitleFeatureInstaller` 两处闸门 |
+| AI 视频过滤 | `ai_video_filter_enabled` `ai_video_filter_prompt` `ai_config` | ⚠️ 仅探针。IL 的实现有 1583 行（详情页 `UgcIntroduction.neutral` 声明文案判定 + 首页 `creation_tags` 含 `aigc` 启发式 + 补位跳转），属独立工程 |
+| 小窗 / 迷你播放 | `always_mini_play` `mini_danmaku` `mini_follow_full` `mini_subtitle` | ⚠️ 仅探针。1.28.6 侧是**渲染层改造**（`kofua.eGI` 在 Canvas 上手绘弹幕、`UBeb` 1279 行的迷你播放器主体），风险与工作量都远超普通 hook |
 
 ---
 
@@ -360,7 +361,7 @@ xposed/src/main/java/app/bilimorphe/
 ├── MainHook.kt                     入口（按 ProcessScope 过滤后逐补丁安装）
 ├── PatchEngine.kt                  classLoader / findClass / findMethod / processName
 ├── patch/Patches.kt                补丁注册表（30 个）
-├── patch/feature/                  29 个 Feature（47 项功能）
+├── patch/feature/                  30 个 Feature（48 项功能）
 ├── settings/SettingsKeys.kt        全部设置键常量
 ├── settings/ModulePrefs.kt         宿主进程读模块设置（全类型 + read 类型安全）
 ├── settings/SettingsFragment.kt    设置首页（索引页）

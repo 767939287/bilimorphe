@@ -26,6 +26,9 @@ object SettingsKeys {
     const val AI_VIDEO_FILTER_PROMPT = "ai_video_filter_prompt"
     const val AI_CONFIG = "ai_config"
 
+    /** AI 字幕翻译总开关（1.28.6 无独立布尔键，本模块自建）。 */
+    const val AI_SUBTITLE_TRANSLATION = "ai_subtitle_translation"
+
     // ---- SponsorBlock ----
     const val SB_CATEGORY = "sb_category"
     const val SKIP_REWARD_AD = "skip_reward_ad"
@@ -166,6 +169,7 @@ object SettingsKeys {
         CATEGORY_AI_VIDEO_FILTER,
         AI_VIDEO_FILTER_PROMPT,
         AI_CONFIG,
+        AI_SUBTITLE_TRANSLATION,
         SB_CATEGORY,
         CATEGORY_DANMAKU,
         REPORT,
