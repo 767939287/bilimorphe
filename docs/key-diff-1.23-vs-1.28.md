@@ -50,7 +50,7 @@ comm -12 <(sort -u keys_1233.txt) <(sort -u keys_1286.txt)   # 两版共有
 
 ## 四、仅 1.28 有（1.23 没有）——41 项
 
-分层与分组沿用 `docs/roadmap-il-base.md` 第五节；「待补」＝扣除 `grpc_proxies` 后的口径。
+分层与分组沿用 `docs/archive/roadmap-il-base.md` 第五节；「待补」＝扣除 `grpc_proxies` 后的口径。
 
 | 分组 | 键 | 数量 |
 |---|---|---|
@@ -69,4 +69,4 @@ comm -12 <(sort -u keys_1233.txt) <(sort -u keys_1286.txt)   # 两版共有
 ## 五、维护约定
 
 - 两版 key 清单若有更新，重跑第一节命令刷新本表。
-- 本文件只记录**键层面**的差集；功能层面的移植状态见 `docs/1.23-to-il-map.md`、`docs/roadmap-il-base.md`。
+- 本文件只记录**键层面**的差集；功能层面的移植状态见 `docs/gap-audit-1.23-vs-1.28.md`（缺口总账）与 `docs/handover-2026-11-27.md`（主文档）。
