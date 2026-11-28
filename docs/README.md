@@ -133,7 +133,15 @@
 
 ---
 
+## 开发进度怎么查
+
+- **做了什么、为什么这样做** → `bilimorphe.md` §9 变更记录
+- **每项功能对应哪个类** → `bilimorphe.md` §8.2 补丁清单（33 项）
+- **哪些功能还没做、为什么** → `bilimorphe.md` §4.2
+
+---
+
 ## 数据来源与致谢
 
-功能设计与实现参考 **BiliRoamingX** 1.23.3 / 1.28.6（GPL-3.0）。
+功能设计与实现参考 **BiliRoamingX** 1.23.3 / 1.28.6（GPL-3.0），AI 字幕的客户端闸门思路来自 **Bilibili_Innocent_Lab**（GPL-3.0）。
 空降助手的数据来自 **BilibiliSponsorBlock**（hanydd，GPL-3.0）及其公开 API。

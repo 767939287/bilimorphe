@@ -12,7 +12,7 @@
 | 指标 | 值 | 状态 |
 |---|---|---|
 | 用户功能 | **48 项** | ✅ 已实现（均未实机验证） |
-| 基础设施 | 7 项 | ✅ |
+| 基础设施 | 10 项 | ✅ |
 | 设置开关 | **223 / 223** | ✅ 全覆盖（模块共 337 键） |
 | 设置页 / 文案 | 43 页 / 574 条 | ✅ |
 | 1.23.3 运行时补丁 | 24 / 47 已实现 | ⚠️ 11 项指令级注入，hook 做不到 |
@@ -104,16 +104,19 @@
 
 ---
 
-## 2. 基础设施（7 项）
+## 2. 基础设施（10 项）
 
 | 组件 | 作用 |
 |---|---|
+| `StartupProbePatch` | 进程启动时打印宿主包名/版本/进程名，排查时的第一条日志 |
+| `BridgePatch` | 在宿主进程内初始化 integrations 运行时（`ApplicationDelegate`/`Utils`/`CrossProcessPreferences`）；**必须最先安装** |
+| `OkHttpHookPatch` | DexKit 定位宿主 `RealCall.getResponseWithInterceptorChain`，把 HTTP 收发转给 integrations；另负责净化开屏三接口 |
 | `MossHookFeature` | hook `KMossServiceImp.blockingUnaryCall`，交 integrations 的 41 个 protobuf hook（区域解锁/番剧 season/弹幕/首页净化的共同底座） |
-| `SettingsSyncFeature` | 启动后遍历 integrations `Settings.all`，按类型把模块设置全量回写（bool/float/int/long/string/stringSet）；**缺它则所有 integrations 开关恒为默认值** |
+| `SettingsSyncFeature` | 启动后遍历 integrations `Settings.all`，按类型把模块设置全量回写；**缺它则所有 integrations 开关恒为默认值** |
 | `SettingsEntryFeature` | 宿主 `BiliPreferencesActivity` 设置页注入「bilimorphe 模块设置」入口 |
 | `IntegrationCallFeature` | 配置化接入引擎（12 种调用模式），一条规则 = 一个宿主 hook |
-| `MiniPlayerProbeFeature` | 小窗/AI 探针：观测 `kntr.common.miniplayer.container.MiniPlayerContainer` 整链调用 |
-| `ModulePrefs` | 宿主进程读模块设置（`XSharedPreferences`），读不到一律当关闭 |
+| `MiniPlayerProbeFeature` | 小窗/AI 探针：观测 `MiniPlayerContainer` 与 AI 判定链的调用 |
+| `ModulePrefs` | 宿主进程读模块设置（`XSharedPreferences`）；提供全类型读取与 `read(key, template)` 类型安全同步 |
 | `scripts/dex_index.py` | DEX 索引器，5 秒建 233 万方法索引 |
 
 ---
@@ -373,7 +376,49 @@ reference/patches-1.23.3/           1.23.3 补丁源码（只读参考，不构�
 integrations/                       1.23.3 运行时实现（41 protobuf hook + 22 patch）
 ```
 
-### 8.2 数据（`docs/data/`）
+### 8.2 全部补丁清单（注册表 30 项）
+
+> 与 `Patches.kt` 一一对应。作用域：`ALL` = 每个进程都装，`MAIN_ONLY` = 仅主进程。
+
+| # | 类 | 作用域 | 职责 |
+|---|---|---|---|
+| 1 | `StartupProbePatch` | ALL | 打印宿主包名/版本 |
+| 2 | `BridgePatch` | ALL | 初始化 integrations 运行时 |
+| 3 | `OkHttpHookPatch` | ALL | HTTP 桥 + 净化开屏接口 |
+| 4 | `DisableHotPatchFeature` | ALL | 清空热更新目录 |
+| 5 | `BlockBackFeature` | ALL | 拦截返回键 |
+| 6 | `AiSubtitleFeature` | ALL | AI 字幕客户端闸门 |
+| 7 | `RemoveVideoScreenshotWatermarkFeature` | ALL | 去截图水印 |
+| 8 | `PicNoFoldFeature` | ALL | 评论图片不折叠 |
+| 9 | `ConfigOverrideFeature` | ALL | 云控键覆盖（4 个开关） |
+| 10 | `CommentTweaksFeature` | ALL | 评论卡/性别 |
+| 11 | `CopyEnhanceFeature` | ALL | 复制增强（菜单+简介） |
+| 12 | `LiveDataCleanupFeature` | ALL | 直播/推荐数据净化 |
+| 13 | `PlayUrlTweaksFeature` | ALL | 无损/清空音轨 |
+| 14 | `MainScreenTweaksFeature` | ALL | 返回不退出 + 激励广告 |
+| 15 | `BottomTabFeature` | ALL | 底栏默认 tab |
+| 16 | `JsonCleanupFeature` | ALL | fastjson 出口净化 |
+| 17 | `ColorOsTransitionsFeature` | ALL | 关 ColorOS 转场 |
+| 18 | `MiniPlayerProbeFeature` | ALL | 小窗/AI 探针 |
+| 19 | `TimeAirborneFeature` | ALL | 时间点空降 |
+| 20 | `PurifyFeature` | ALL | 推荐广告/关注按钮/VIP 横图 |
+| 21 | `MossHookFeature` | ALL | gRPC 通道转 integrations |
+| 22 | `MusicNotificationFeature` | ALL | 音乐/直播通知 |
+| 23 | `IntegrationCallFeature` | ALL | 规则引擎（12 种模式） |
+| 24 | `FakeMultiWindowFeature` | ALL | 伪装未在多窗口 |
+| 25 | `LiveRoomTweaksFeature` | ALL | 直播 4 项防误触 |
+| 26 | `TextUnfoldFeature` | ALL | 文本不折叠 |
+| 27 | `SettingsSyncFeature` | MAIN_ONLY | 全量设置同步 |
+| 28 | `SettingsEntryFeature` | MAIN_ONLY | 设置页入口注入 |
+| 29 | `DpiFeature` | ALL | 自定义 DPI |
+| 30 | `UidCopyFeature` | ALL | 复制 UID 去前缀 |
+| 31 | `SplashModeFeature` | MAIN_ONLY | 开屏样式（全屏/自定义） |
+| 32 | `SponsorBlockFeature` | ALL | 空降助手 |
+| 33 | `DarkSwitchFeature` | MAIN_ONLY | 深色切换确认 |
+
+> 表内 33 行 = 30 个 Feature + 3 个基础设施 Patch（`StartupProbePatch`/`BridgePatch`/`OkHttpHookPatch`）。
+
+### 8.3 数据（`docs/data/`）
 
 | 文件 | 说明 |
 |---|---|
@@ -383,6 +428,108 @@ integrations/                       1.23.3 运行时实现（41 protobuf hook + 
 | `feature-map-1.28.6.tsv` | 1.28.6 的 249 键 → 混淆字段 → 反编译类映射 |
 | `hook-points-verified-9.20.0.md` | 已在 9.20.0 上核对的宿主钩子点 |
 
-### 8.3 历史（`docs/archive/`，只读）
+### 8.4 历史（`docs/archive/`，只读）
 
 早期路线图（`roadmap.md`、`roadmap-il-base.md`）、早期钩子清单（`hook-points.md`）、指纹验证表（`fingerprint-verify.md`）、38 键旧快照（`feature-status.md`）、分析中间产物（`patch_list.tsv`、`injected-refs.txt`、`new_classes.txt`）。
+## 9. 变更记录
+
+> 只记「做了什么、为什么、影响面」。倒序排列。每条都对应一次 git 提交。
+
+### 2026-11-27 · 第五轮：AI 字幕翻译（`ca13eed`）
+
+**做了什么**：新增 `AiSubtitleFeature`，两个客户端闸门。
+
+**为什么能做**：查 `Bilibili_Innocent_Lab` 发现它的 `PlayerAiSubtitleFeatureInstaller` 只有 64 行，
+注释明确写着 *"Client eligibility only. Language tracks and generation remain owned by the
+official server."* —— 真正的翻译由 B 站服务器完成，客户端只要解锁两个开关。
+
+**钩点**（均在 9.20 索引核实存在）：
+
+| 类 | 方法 | 动作 |
+|---|---|---|
+| `com.bilibili.lib.dd.DeviceDecision` | `getBoolean(String, boolean)` | key = `ff_player_ai_language_subtitle` 时强制 true |
+| `...Video$DanmakuResolveParams` | `getRequestSubtitle()` | `from != "live"` 且 aid/cid > 0 时强制 true |
+
+**影响面**：所有进程；只在模块开关打开且宿主原本返回 false 时介入。
+
+---
+
+### 2026-11-27 · 第四轮：深色切换确认（`dcc4c15`）
+
+**做了什么**：新增 `DarkSwitchFeature`，切深色前弹确认框。
+
+**为什么这样做**：1.23.3 的 `DarkSwitchPatch` 注入形式是
+`switchDarkMode(this, report)`，而 integrations 里那份实现要求 `listener as Fragment` 强转，
+Proxy 没法同时是 Fragment —— 直接绕开 integrations，在 hook 里自己弹框。
+
+**机制**：`before` 拦截 `HomeUserCenterFragment` 的 `(Z)` 方法 → 保存 `self`/`args` → 弹框 →
+确认时 `XposedBridge.invokeOriginalMethod` 重放（`AtomicBoolean` 防重入）→ 取消则不执行。
+
+**只在 `enableDark = true` 时提示**，切回浅色不打扰。
+
+**定位**：DexKit `declaredClass + (Z) + usingStrings("default")`，失败时回退到同类任意 `(Z)` 方法。
+
+---
+
+### 2026-11-27 · 第三轮：全量设置同步 + 三项功能（`edbaf10`）
+
+**最重要的一件事**：`SettingsSyncFeature` 取代只同步 8 个解锁键的 `AreaUnlockFeature`。
+
+**为什么**：integrations 的 `Settings` 读的是宿主 `bili` prefs，模块设置写在模块自己的 prefs，
+两边不通。此前**所有 integrations 开关都恒为默认值 false** —— `MossHookFeature` 挂的 41 个
+protobuf hook（首页净化、评论净化、弹幕配色、区域解锁…）全都没真正生效。
+
+**做法**：启动后遍历 `Settings.all`，按 `defValue` 的类型（bool/float/int/long/string/stringSet）
+从模块 prefs 读取并 `save()`。只同步模块里**真实存在**的键，类型不匹配跳过 —— 避免覆盖
+integrations 自己的默认值。
+
+**同批三项功能**：
+
+| 功能 | 类 | 钩点 |
+|---|---|---|
+| 复制增强 | `CopyEnhanceFeature` | DexKit：`(Action)V` 菜单点击 + `(Z,String)V` 简介复制 |
+| 开屏样式 | `SplashModeFeature` | `BrandShowInfo.getMode()` + `BaseBrandSplashFragment.onViewCreated` |
+| 音乐通知 | `MusicNotificationFeature` | 系统媒体样式开关 + 所有返回 `Notification` 的方法 |
+
+`no_colorful_danmaku` 无需新代码，同步打通后 `DmSegMobile` 自然生效。
+
+---
+
+### 2026-11-27 · 第二轮：空降助手 + 净化开屏（`b8cc078`）
+
+**空降助手**（`SponsorBlockFeature`）：查证 1.28.6 本身**不实现跳过逻辑**（只 `startActivity`
+跳去装 BilibiliSponsorBlock 独立插件），所以自研：
+
+1. 网络层从 playurl 取 `bvid`，只有 `avid` 时走官方 `view` 接口换出
+2. 异步拉 `bsbsb.top/api/skipSegments`，过滤 `category=sponsor` 且 `actionType=skip/full`
+3. hook `IjkMediaPlayer.getCurrentPosition()`，落入片段就 `seekTo(段尾)`，1.5s 冷却防回弹
+
+**净化开屏**：`OkHttpHookPatch` 拦 `/x/v2/splash/{brand/list,list,show}`，回 `{"code":0,"data":{}}`。
+
+---
+
+### 2026-11-27 · 第一轮：修编译 + 多进程（`0f6ee14` 前后）
+
+- `xposed/build.gradle.kts` 补 `alias(libs.plugins.kotlin.android)` —— 此前模块 `.kt` **从未被编译**
+- 去掉 `isFirstPackage` 限制，改 `ProcessScope` 三档（`ALL`/`MAIN_ONLY`/`SUB_ONLY`）
+- 设置覆盖 46 → 223 键（导入 40 个 1.23.3 设置页 XML + 491 条文案）
+
+---
+
+### 文档演进
+
+| 提交 | 说明 |
+|---|---|
+| `0d5528b` | 归档 8 份过时文档，新建索引 |
+| `e66cc3e` | 校正各节计数（47 项 / 29 Feature） |
+| `baa3459` | 三份文档合并为单一 `bilimorphe.md`（591 → 388 行） |
+| `b5879b6` | 新增通俗版 `README.md`（136 行，面使用者） |
+
+---
+
+## 10. 维护约定
+
+1. **改功能必须同时改三处**：本文 §1（功能表）、§4.2（缺口裁定）、`README.md`（用户视角）
+2. **数字要能对上**：§1 各节合计 = 速览「用户功能」= §4.2「已实现」+ 后续缺口
+3. **新增 Feature 必须登记**：本文 §8.2 补丁清单 + `Patches.kt` 注册表
+4. **本文档只记结论**：验证方法、排查步骤放 §6；历史过程放 §9
