@@ -15,7 +15,7 @@
 | 基础设施 | 10 项 | ✅ |
 | 设置开关 | **223 / 223** | ✅ 全覆盖（模块共 337 键） |
 | 设置页 / 文案 | 43 页 / 574 条 | ✅ |
-| 1.23.3 运行时补丁 | 24 / 47 已实现 | ⚠️ 11 项指令级注入，hook 做不到 |
+| 1.23.3 运行时补丁 | 25 / 47 已实现 | ⚠️ 10 项指令级注入，hook 做不到 |
 | APK | 7.3 MB | ✅ 可构建 |
 | **实机验证** | **0 次** | ❌ 最大风险 |
 
@@ -233,7 +233,7 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 | Subtitle import and save | 依赖注入后的布局 id 与方法 | 宿主 9.21.0 已无 `PlayerSubtitleFunctionWidget` |
 | Auto like | 逻辑量大 + 需播放器事件回调 | 可做但成本高 |
 
-#### 无独立设置键的纯行为补丁（11 项）
+#### 无独立设置键的纯行为补丁（10 项）
 
 两版 `keys_*.txt` 均无对应键，上游是「无条件生效」的行为补丁：
 
@@ -248,7 +248,7 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 | 7 | Player gesture detector hook | 手势层通用钩子，无开关 |
 | 8 | Subtitle style | 需自建字幕样式 UI |
 | 9 | Upgrade | 更新检查，LSPosed 场景无意义 |
-| 10 | Webview | 内置 WebView 定制，需注入脚本 |
+| 10 | ~~Webview~~ | ✅ **已实现**：不替换 WebView，只在 `setWebViewClient` 套一层注入 JS 桥（皮肤选择 / 笔记页存图） |
 | 11 | tv.danmaku.bili（字幕按钮） | 同 SubtitleImportSave 按钮入口 |
 
 #### 确认不可行（1 项）
@@ -262,9 +262,9 @@ comm -23 <(sort -u docs/data/keys_1233.txt) /tmp/our_keys.txt   # 1.23.3 有、�
 | 口径 | 数量 |
 |---|---|
 | 1.23.3 运行时补丁 | 47 |
-| ├ 已实现 | 24 |
+| ├ 已实现 | 25 |
 | ├ 有键无实现 | 11 |
-| ├ 无键纯行为 | 11 |
+| ├ 无键纯行为 | 10 |
 | └ 确认不可行 | 1 |
 
 ### 4.3 1.28.6 独有能力缺口
@@ -415,8 +415,9 @@ integrations/                       1.23.3 运行时实现（41 protobuf hook + 
 | 31 | `SplashModeFeature` | MAIN_ONLY | 开屏样式（全屏/自定义） |
 | 32 | `SponsorBlockFeature` | ALL | 空降助手 |
 | 33 | `DarkSwitchFeature` | MAIN_ONLY | 深色切换确认 |
+| 34 | `WebViewClientFeature` | ALL | WebView JS 桥（皮肤选择 / 笔记页存图） |
 
-> 表内 33 行 = 30 个 Feature + 3 个基础设施 Patch（`StartupProbePatch`/`BridgePatch`/`OkHttpHookPatch`）。
+> 表内 34 行 = 31 个 Feature + 3 个基础设施 Patch（`StartupProbePatch`/`BridgePatch`/`OkHttpHookPatch`）。
 
 ### 8.3 数据（`docs/data/`）
 
@@ -516,6 +517,32 @@ integrations 自己的默认值。
 
 ---
 
+### 2026-11-27 · 第六轮：WebView JS 桥（本轮）
+
+**做了什么**：新增 `WebViewClientFeature`。
+
+**先澄清一个误解**：1.23.3 的 `WebViewPatch` **不是**替换 WebView 实现 —— 宿主本来就跑在系统
+WebView 上。它的实际动作是把宿主所有 `WebView.setWebViewClient(client)` 调用转成
+`integrations.WebViewPatch.setWebViewClient(webView, client)`，后者会：
+
+1. `setWebContentsDebuggingEnabled(Settings.Debug())`
+2. `addJavascriptInterface(hooker, "hooker")`
+3. 用 `WebViewClientProxy` 包住原 client，在 `onPageFinished` 里按 URL 注入 JS：
+   - `h5/mall/skin/setting` → `MutationObserver` 监听 `.module-item` 点击 → `onSelectSkin()`
+   - `h5/note-app/view` → 给 `.img-preview` 挂 `contextmenu` → `saveImage()`
+
+所以它支撑的是「自定义主题皮肤选择」与「笔记页长按存图」两个已有功能。
+
+**钩点**：`android.webkit.WebView.setWebViewClient(WebViewClient)`（系统类，进程内可 hook），
+after 转发；`ThreadLocal` 防重入（integrations 内部会重新赋值 `webViewClient`）。
+
+**已知风险**：`addJavascriptInterface` 对该 WebView 的所有页面生效，宿主内加载第三方网页时
+也会暴露 `hooker` 对象。上游即如此，本次未额外收紧。
+
+**影响面**：所有进程；只调一次代理构造，正常浏览行为不变。
+
+---
+
 ### 文档演进
 
 | 提交 | 说明 |
@@ -524,6 +551,7 @@ integrations 自己的默认值。
 | `e66cc3e` | 校正各节计数（47 项 / 29 Feature） |
 | `baa3459` | 三份文档合并为单一 `bilimorphe.md`（591 → 388 行） |
 | `b5879b6` | 新增通俗版 `README.md`（136 行，面使用者） |
+| `f193c32` | 补全补丁清单（33 项）、基础设施漏项、变更记录与维护约定 |
 
 ---
 

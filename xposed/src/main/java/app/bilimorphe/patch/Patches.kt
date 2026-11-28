@@ -30,6 +30,7 @@ import app.bilimorphe.patch.feature.SponsorBlockFeature
 import app.bilimorphe.patch.feature.TextUnfoldFeature
 import app.bilimorphe.patch.feature.TimeAirborneFeature
 import app.bilimorphe.patch.feature.UidCopyFeature
+import app.bilimorphe.patch.feature.WebViewClientFeature
 
 /**
  * Patch registry. The order matters: the bridge patch must run first so the
@@ -70,6 +71,7 @@ object Patches {
         SettingsEntryFeature,
         DpiFeature,
         UidCopyFeature,
+        WebViewClientFeature,
         SplashModeFeature,
         SponsorBlockFeature,
     )
