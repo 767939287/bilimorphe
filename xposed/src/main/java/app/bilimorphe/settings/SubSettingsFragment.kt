@@ -3,6 +3,7 @@ package app.bilimorphe.settings
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import app.bilimorphe.R
 
 /**
  * 通用子设置页：按 arguments 里的 `page` 加载对应 XML。
@@ -18,6 +19,10 @@ class SubSettingsFragment : PreferenceFragmentCompat() {
         if (page.isNullOrEmpty()) return
         val resId = resources.getIdentifier(page, "xml", requireContext().packageName)
         if (resId != 0) {
+            if (page == "biliroaming_setting_block_follow") {
+                migrateFollowSelection()
+                preferenceManager.sharedPreferencesName = SettingsStore.FILE
+            }
             setPreferencesFromResource(resId, rootKey)
         } else {
             // 页面名写错时不白屏，给一条可诊断的提示
@@ -28,6 +33,21 @@ class SubSettingsFragment : PreferenceFragmentCompat() {
                 })
             }
         }
+    }
+
+    private fun migrateFollowSelection() {
+        val prefs = SettingsStore.of(requireContext())
+        val key = SettingsKeys.BLOCK_FOLLOW_BUTTON
+        val current = prefs.all[key]
+        if (current is Set<*>) return
+        val legacy = preferenceManager.sharedPreferences?.all?.get(key)
+        val values = when {
+            legacy is Set<*> -> legacy.filterIsInstance<String>().toSet()
+            ((current as? Boolean) ?: (legacy as? Boolean)) == true ->
+                resources.getStringArray(R.array.biliroaming_block_follow_button_values).toSet()
+            else -> emptySet()
+        }
+        prefs.edit().putStringSet(key, values).apply()
     }
 
     /** 子页内的二级入口（如「显示大小」）同样走映射表。 */

@@ -24,6 +24,18 @@ object ModulePrefs {
             .getOrNull()
     }
 
+    fun followSelection(): Set<String> {
+        val store = prefs ?: return emptySet()
+        return runCatching {
+            store.reload()
+            when (val value = store.all[SettingsKeys.BLOCK_FOLLOW_BUTTON]) {
+                is Set<*> -> value.filterIsInstance<String>().toSet()
+                true -> setOf("comment", "dynamic")
+                else -> emptySet()
+            }
+        }.getOrDefault(emptySet())
+    }
+
     /** 读取布尔开关；任何异常都按关闭处理（fail-open：不 hook 宿主）。 */
     fun isEnabled(key: String): Boolean = getBoolean(key, false)
 

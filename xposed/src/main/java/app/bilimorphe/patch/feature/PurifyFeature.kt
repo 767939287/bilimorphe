@@ -31,15 +31,13 @@ object PurifyFeature : Patch(
     private const val USER_CENTER_FRAGMENT = "tv.danmaku.bili.ui.main2.mine.HomeUserCenterFragment"
     private const val VIP_LAYOUT_ID_NAME = "mine_vip_layout"
 
-    /** 方法名 → 命中后要写入的返回值。 */
-    private val FALSE_METHODS = listOf("getShowFollowBtn", "getShowFollow")
     private const val AD_METHOD = "getAdContent"
 
     override fun applyTo(engine: PatchEngine) {
         val blockAds = ModulePrefs.isEnabled(SettingsKeys.BLOCK_UP_RCMD_ADS)
-        val hideFollow = ModulePrefs.isEnabled(SettingsKeys.BLOCK_FOLLOW_BUTTON)
+        val follow = ModulePrefs.followSelection()
         val removeVip = ModulePrefs.isEnabled(SettingsKeys.REMOVE_VIP_SECTION)
-        if (!blockAds && !hideFollow && !removeVip) {
+        if (!blockAds && follow.isEmpty() && !removeVip) {
             Logger.i("[purify] off, skip")
             return
         }
@@ -49,7 +47,8 @@ object PurifyFeature : Patch(
         // 1) 广告与关注按钮：按方法名定位
         val nameHooks = buildList {
             if (blockAds) add(AD_METHOD to null)
-            if (hideFollow) FALSE_METHODS.forEach { add(it to false) }
+            if ("comment" in follow) add("getShowFollowBtn" to false)
+            if ("dynamic" in follow) add("getShowFollow" to false)
         }
         if (nameHooks.isNotEmpty()) {
             runCatching {
@@ -106,7 +105,7 @@ object PurifyFeature : Patch(
             }.onFailure { Logger.e("[purify] vip hook failed", it) }
         }
 
-        Logger.i("[purify] hooked=$hooked ads=$blockAds follow=$hideFollow vip=$removeVip")
+        Logger.i("[purify] hooked=$hooked ads=$blockAds follow=$follow vip=$removeVip")
     }
 
     /** 把 `mine_vip_layout` 的子视图隐藏并把高度压成 0。 */

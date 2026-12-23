@@ -20,6 +20,8 @@ import app.bilimorphe.settings.SubSettingsFragment
  */
 class SettingsActivity : AppCompatActivity() {
 
+    private val showAppearance get() = intent.getBooleanExtra(EXTRA_SHOW_APPEARANCE, false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
@@ -33,7 +35,9 @@ class SettingsActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.settings_container, SettingsFragment())
+                .replace(R.id.settings_container, SettingsFragment().apply {
+                    arguments = Bundle().apply { putBoolean(SettingsFragment.ARG_APPEARANCE, showAppearance) }
+                })
                 .commit()
         }
         supportFragmentManager.executePendingTransactions()
@@ -72,7 +76,11 @@ class SettingsActivity : AppCompatActivity() {
     private fun syncTitle() {
         val current = supportFragmentManager.findFragmentById(R.id.settings_container)
         val subTitle = current?.arguments?.getCharSequence(SubSettingsFragment.ARG_TITLE)
-        title = subTitle ?: getString(R.string.app_name)
-        supportActionBar?.setDisplayHomeAsUpEnabled(canGoBack)
+        title = subTitle ?: if (showAppearance) "外观设置" else getString(R.string.app_name)
+        supportActionBar?.setDisplayHomeAsUpEnabled(canGoBack || showAppearance)
+    }
+
+    companion object {
+        internal const val EXTRA_SHOW_APPEARANCE = "app.bilimorphe.extra.SHOW_APPEARANCE"
     }
 }

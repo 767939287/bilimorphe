@@ -114,7 +114,6 @@ object SettingsKeys {
         ALLOW_DOWNLOAD,
         TIME_AIRBORNE,
         BLOCK_UP_RCMD_ADS,
-        BLOCK_FOLLOW_BUTTON,
         REMOVE_VIP_SECTION,
         FAKE_NOT_IN_MULTI_WINDOW,
         PURIFY_SPLASH,
@@ -156,8 +155,9 @@ object SettingsKeys {
         LIVE_NO_BLOCK,
     )
 
-    /** 非布尔项：分类页、配置弹窗、外部入口。 */
+    /** 非布尔项：多选、分类页、配置弹窗、外部入口。 */
     val NON_BOOLEAN: List<String> = listOf(
+        BLOCK_FOLLOW_BUTTON,
         TW_SERVER,
         HK_SERVER,
         CN_SERVER,
